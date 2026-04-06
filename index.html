@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UX Lab · Usabilidad, Accesibilidad e Interactividad</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,600;0,900;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #0A0F2C;
+    --azul-medio: #1A2356;
+    --cyan: #00E5FF;
+    --magenta: #FF0080;
+    --dorado: #FFD600;
+    --verde: #00FF94;
+    --blanco: #F0F4FF;
+    --gris: #8A94C8;
+    --card-bg: rgba(26,35,86,0.7);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--azul);
+    color: var(--blanco);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(0,229,255,.15);
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(0,229,255,.1);
+    border: 1px solid rgba(0,229,255,.3);
+    padding: .3rem .9rem;
+    border-radius: 999px;
+    margin-bottom: 1.2rem;
+  }
+
+  header h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -.03em;
+  }
+
+  header h1 span { color: var(--cyan); }
+
+  header p.sub {
+    margin-top: .8rem;
+    color: var(--gris);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  /* ── NAV TABS ── */
+  nav.tabs {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    gap: .5rem;
+    padding: .8rem 1rem;
+    background: rgba(10,15,44,.9);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0,229,255,.1);
+    flex-wrap: wrap;
+  }
+
+  nav.tabs button {
+    font-family: 'Space Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid rgba(0,229,255,.25);
+    color: var(--gris);
+    padding: .45rem 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .25s;
+  }
+
+  nav.tabs button:hover,
+  nav.tabs button.active {
+    background: var(--cyan);
+    color: var(--azul);
+    border-color: var(--cyan);
+    font-weight: 700;
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; animation: fadeUp .4s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 3rem 1.5rem; position: relative; z-index: 1; }
+
+  /* ── SECTION HERO ── */
+  .s-hero {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(26,35,86,.8) 0%, rgba(10,15,44,0) 100%);
+    border: 1px solid rgba(0,229,255,.1);
+    margin-bottom: 3rem;
+  }
+
+  .s-hero h2 {
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    font-weight: 900;
+    letter-spacing: -.02em;
+    margin-bottom: .6rem;
+  }
+
+  .accent-cyan { color: var(--cyan); }
+  .accent-mag  { color: var(--magenta); }
+  .accent-verde { color: var(--verde); }
+  .accent-dor  { color: var(--dorado); }
+
+  /* ── CARDS GRID ── */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px,1fr)); gap: 1.4rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px,1fr)); gap: 1.4rem; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,229,255,.12);
+    border-radius: 14px;
+    padding: 1.6rem;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .card.cyan::before { background: var(--cyan); }
+  .card.mag::before  { background: var(--magenta); }
+  .card.verde::before { background: var(--verde); }
+  .card.dor::before  { background: var(--dorado); }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,.4);
+    border-color: rgba(0,229,255,.3);
+  }
+
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: .5rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .card p { font-size: .9rem; color: var(--gris); line-height: 1.6; }
+
+  .chip {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: .6rem;
+    padding: .15rem .55rem;
+    border-radius: 4px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-top: .8rem;
+  }
+
+  .chip.cyan { background: rgba(0,229,255,.15); color: var(--cyan); border: 1px solid rgba(0,229,255,.3); }
+  .chip.mag  { background: rgba(255,0,128,.15); color: var(--magenta); border: 1px solid rgba(255,0,128,.3); }
+  .chip.verde { background: rgba(0,255,148,.15); color: var(--verde); border: 1px solid rgba(0,255,148,.3); }
+  .chip.dor  { background: rgba(255,214,0,.15); color: var(--dorado); border: 1px solid rgba(255,214,0,.3); }
+
+  /* ── ICON CIRCLE ── */
+  .icon { font-size: 1.6rem; }
+
+  /* ── QUIZ ── */
+  .quiz-wrap { max-width: 720px; margin: 0 auto; }
+
+  .q-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,229,255,.15);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .q-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+    line-height: 1.5;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+
+  .opt-btn {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(0,229,255,.2);
+    color: var(--blanco);
+    padding: .75rem 1.2rem;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .92rem;
+    transition: all .2s;
+  }
+
+  .opt-btn:hover { background: rgba(0,229,255,.1); border-color: var(--cyan); }
+
+  .opt-btn.correct { background: rgba(0,255,148,.15); border-color: var(--verde); color: var(--verde); }
+  .opt-btn.wrong   { background: rgba(255,0,128,.1); border-color: var(--magenta); color: var(--magenta); }
+
+  .feedback {
+    margin-top: .8rem;
+    font-size: .85rem;
+    padding: .6rem 1rem;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok  { background: rgba(0,255,148,.1); color: var(--verde); border: 1px solid rgba(0,255,148,.3); }
+  .feedback.ko  { background: rgba(255,0,128,.08); color: var(--magenta); border: 1px solid rgba(255,0,128,.3); }
+
+  .score-bar {
+    text-align: center;
+    padding: 2rem;
+    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1px solid rgba(0,229,255,.15);
+    margin-top: 1rem;
+    display: none;
+  }
+
+  .score-bar.show { display: block; }
+
+  .score-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  /* ── WCAG TABLE ── */
+  .wcag-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .wcag-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--gris);
+    padding: .7rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(0,229,255,.15);
+  }
+  .wcag-table td {
+    padding: .85rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    vertical-align: top;
+  }
+  .wcag-table tr:hover td { background: rgba(0,229,255,.03); }
+
+  .level-a  { display: inline-block; background: rgba(0,255,148,.15); color: var(--verde); border: 1px solid rgba(0,255,148,.4); padding: .1rem .5rem; border-radius: 4px; font-family: 'Space Mono',monospace; font-size:.65rem; }
+  .level-aa { display: inline-block; background: rgba(0,229,255,.15); color: var(--cyan); border: 1px solid rgba(0,229,255,.4); padding: .1rem .5rem; border-radius: 4px; font-family: 'Space Mono',monospace; font-size:.65rem; }
+
+  /* ── DEMO INTERACTIVO ── */
+  .demo-box {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,229,255,.15);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .demo-box h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: .8rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  /* contrast demo */
+  .contrast-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; }
+  .contrast-box {
+    flex: 1; min-width: 140px;
+    padding: 1rem;
+    border-radius: 10px;
+    text-align: center;
+    font-size: .9rem;
+    font-weight: 600;
+  }
+
+  /* hover demo */
+  .hover-demo-grid { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hover-demo-item {
+    flex: 1; min-width: 100px;
+    padding: .9rem 1.2rem;
+    border-radius: 10px;
+    text-align: center;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: all .25s;
+    border: 1px solid transparent;
+  }
+
+  /* form demo */
+  .form-demo { display: flex; flex-direction: column; gap: .8rem; }
+  .form-demo label { font-size: .8rem; color: var(--gris); margin-bottom: -.4rem; }
+  .form-demo input, .form-demo textarea {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(0,229,255,.2);
+    color: var(--blanco);
+    border-radius: 8px;
+    padding: .65rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-demo input:focus, .form-demo textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,229,255,.12);
+  }
+  .form-demo textarea { resize: vertical; height: 80px; }
+
+  .form-demo .send-btn {
+    background: var(--cyan);
+    color: var(--azul);
+    border: none;
+    padding: .75rem 1.8rem;
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    cursor: pointer;
+    align-self: flex-start;
+    transition: all .2s;
+  }
+  .form-demo .send-btn:hover { background: var(--verde); transform: translateY(-2px); }
+
+  .form-msg {
+    display: none;
+    padding: .6rem 1rem;
+    border-radius: 8px;
+    font-size: .85rem;
+    background: rgba(0,255,148,.1);
+    color: var(--verde);
+    border: 1px solid rgba(0,255,148,.3);
+  }
+
+  /* stat pills */
+  .stats-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+  .stat-pill {
+    flex: 1; min-width: 130px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(0,229,255,.12);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-pill .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .stat-pill .lbl { font-size: .75rem; color: var(--gris); margin-top: .2rem; }
+
+  /* ── NIELSEN HEURISTICS ── */
+  .heuristic {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.3rem;
+    border-radius: 12px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(0,229,255,.08);
+    margin-bottom: 1rem;
+    transition: border-color .2s;
+  }
+  .heuristic:hover { border-color: rgba(0,229,255,.25); }
+
+  .h-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: rgba(0,229,255,.3);
+    line-height: 1;
+    align-self: center;
+  }
+
+  .h-body h4 { font-size: .95rem; font-weight: 700; margin-bottom: .3rem; }
+  .h-body p  { font-size: .85rem; color: var(--gris); line-height: 1.5; }
+  .h-body .ex { font-size: .8rem; color: var(--cyan); margin-top: .4rem; font-style: italic; }
+
+  /* ── PROGRESS BAR DEMO ── */
+  .progress-track {
+    background: rgba(255,255,255,.06);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    margin-top: .5rem;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1s ease;
+  }
+
+  /* ── GLOSARIO ── */
+  .glos-item {
+    padding: 1.2rem 1.5rem;
+    border-radius: 12px;
+    background: rgba(255,255,255,.03);
+    border-left: 3px solid var(--cyan);
+    margin-bottom: 1rem;
+  }
+  .glos-item h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: .85rem;
+    color: var(--cyan);
+    margin-bottom: .4rem;
+  }
+  .glos-item p { font-size: .9rem; color: var(--gris); line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 2rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .1em;
+    color: rgba(138,148,200,.4);
+    border-top: 1px solid rgba(0,229,255,.08);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    nav.tabs { gap: .3rem; }
+    nav.tabs button { font-size: .62rem; padding: .4rem .8rem; }
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">SENA · Multimedia y Web · GA4-220501101-AA1-EV05</div>
+  <h1>UX Lab<br><span>Usabilidad · Accesibilidad · Interactividad</span></h1>
+  <p class="sub">Material pedagógico interactivo para orientar a los aprendices en los estándares internacionales de experiencia de usuario</p>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="showTab('inicio')">🏠 Inicio</button>
+  <button onclick="showTab('accesibilidad')">♿ Accesibilidad</button>
+  <button onclick="showTab('usabilidad')">🧭 Usabilidad</button>
+  <button onclick="showTab('interactividad')">⚡ Interactividad</button>
+  <button onclick="showTab('captura')">📊 Captura de datos</button>
+  <button onclick="showTab('demos')">🔬 Demos</button>
+  <button onclick="showTab('quiz')">🧠 Quiz</button>
+  <button onclick="showTab('glosario')">📖 Glosario</button>
+</nav>
+
+<!-- ══════════ INICIO ══════════ -->
+<div class="section active" id="inicio">
+<div class="container">
+  <div class="s-hero">
+    <h2>¿Qué estudiaremos<br>en este módulo?</h2>
+    <p style="color:var(--gris);max-width:540px;margin:.8rem auto 0;font-size:.95rem;line-height:1.7;">
+      Este material está basado en el Informe de Estándares del prototipo <strong style="color:var(--cyan)">Integración de Contenidos Digitales (ICD)</strong>, desarrollado como evidencia del programa Tecnólogo en Desarrollo Multimedia y Web.
+    </p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card cyan">
+      <h3><span class="icon">♿</span> Accesibilidad</h3>
+      <p>Principios WCAG 2.1 que garantizan que todas las personas, sin importar sus capacidades, puedan usar el producto digital.</p>
+      <div><span class="chip cyan">WCAG 2.1 · W3C</span></div>
+    </div>
+    <div class="card mag">
+      <h3><span class="icon">🧭</span> Usabilidad</h3>
+      <p>Heurísticas de Nielsen y norma ISO 9241-11 para crear interfaces predecibles, eficientes y satisfactorias.</p>
+      <div><span class="chip mag">ISO 9241-11 · Nielsen</span></div>
+    </div>
+    <div class="card verde">
+      <h3><span class="icon">⚡</span> Interactividad</h3>
+      <p>Componentes que transforman al usuario de receptor pasivo en participante activo del producto multimedia.</p>
+      <div><span class="chip verde">UX · Engagement</span></div>
+    </div>
+    <div class="card dor">
+      <h3><span class="icon">📊</span> Captura de datos</h3>
+      <p>Herramientas activas y pasivas para recopilar información del usuario: formularios, analytics y mapas de calor.</p>
+      <div><span class="chip dor">Analytics · Privacy</span></div>
+    </div>
+    <div class="card cyan">
+      <h3><span class="icon">🔬</span> Demos</h3>
+      <p>Experimenta en vivo: contraste de color, formularios accesibles, hover effects y más elementos interactivos.</p>
+      <div><span class="chip cyan">Hands-on</span></div>
+    </div>
+    <div class="card mag">
+      <h3><span class="icon">🧠</span> Quiz</h3>
+      <p>Evalúa tu comprensión de los conceptos con preguntas basadas directamente en el informe del prototipo ICD.</p>
+      <div><span class="chip mag">Autoevaluación</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;">
+    <p style="font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-bottom:1.2rem;">Resultados del prototipo ICD en números</p>
+    <div class="stats-row">
+      <div class="stat-pill"><div class="num">4.2<small style="font-size:1rem">/5</small></div><div class="lbl">Satisfacción promedio</div></div>
+      <div class="stat-pill"><div class="num">89%</div><div class="lbl">Volvería a visitar</div></div>
+      <div class="stat-pill"><div class="num">91%</div><div class="lbl">Lo recomendaría</div></div>
+      <div class="stat-pill"><div class="num">45%</div><div class="lbl">Sesiones desde móvil</div></div>
+      <div class="stat-pill"><div class="num">18%</div><div class="lbl">Abandono formulario</div></div>
+      <div class="stat-pill"><div class="num">7</div><div class="lbl">Criterios WCAG cumplidos</div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;padding:1.5rem;border-radius:14px;border:1px dashed rgba(0,229,255,.25);background:rgba(0,229,255,.03);">
+    <p style="font-size:.85rem;color:var(--gris);line-height:1.7;">
+      <strong style="color:var(--cyan)">¿Cómo usar este material?</strong><br>
+      Navega por las pestañas en el orden que prefieras. Cada sección explica un bloque temático con tarjetas conceptuales. En <strong>Demos</strong> podrás interactuar con los elementos. En <strong>Quiz</strong> evaluarás tu aprendizaje. ¡Comienza donde más te llame la atención!
+    </p>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ ACCESIBILIDAD ══════════ -->
+<div class="section" id="accesibilidad">
+<div class="container">
+  <div class="s-hero">
+    <h2>Accesibilidad Web <span class="accent-cyan">WCAG 2.1</span></h2>
+    <p style="color:var(--gris);max-width:560px;margin:.8rem auto 0;line-height:1.7;font-size:.95rem;">
+      Las Web Content Accessibility Guidelines garantizan que las interfaces sean <strong>Perceptibles, Operables, Comprensibles y Robustas</strong> para todas las personas, incluyendo aquellas con discapacidades.
+    </p>
+  </div>
+
+  <div style="margin-bottom:2rem;padding:1rem 1.5rem;border-radius:12px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.2);">
+    <p style="font-family:'Space Mono',monospace;font-size:.75rem;letter-spacing:.1em;color:var(--cyan);">PRINCIPIOS POUR · WCAG 2.1</p>
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:.8rem;">
+      <div style="flex:1;min-width:130px;text-align:center;padding:.8rem;background:rgba(0,229,255,.08);border-radius:10px;">
+        <div style="font-size:1.4rem;">👁️</div><div style="font-weight:700;margin-top:.3rem;">Perceptible</div>
+        <div style="font-size:.8rem;color:var(--gris);margin-top:.2rem;">El info es visible o audible</div>
+      </div>
+      <div style="flex:1;min-width:130px;text-align:center;padding:.8rem;background:rgba(255,0,128,.08);border-radius:10px;">
+        <div style="font-size:1.4rem;">🖱️</div><div style="font-weight:700;margin-top:.3rem;">Operable</div>
+        <div style="font-size:.8rem;color:var(--gris);margin-top:.2rem;">Funciona con teclado y ratón</div>
+      </div>
+      <div style="flex:1;min-width:130px;text-align:center;padding:.8rem;background:rgba(0,255,148,.08);border-radius:10px;">
+        <div style="font-size:1.4rem;">🧠</div><div style="font-weight:700;margin-top:.3rem;">Comprensible</div>
+        <div style="font-size:.8rem;color:var(--gris);margin-top:.2rem;">Lenguaje claro y predecible</div>
+      </div>
+      <div style="flex:1;min-width:130px;text-align:center;padding:.8rem;background:rgba(255,214,0,.08);border-radius:10px;">
+        <div style="font-size:1.4rem;">🔧</div><div style="font-weight:700;margin-top:.3rem;">Robusto</div>
+        <div style="font-size:.8rem;color:var(--gris);margin-top:.2rem;">Compatible con tecnologías de apoyo</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card cyan">
+      <h3>🎨 Contraste de Color · 1.4.3 AA</h3>
+      <p>El sitio ICD usa azul rey, magenta y blanco, verificados en Adobe Photoshop para alcanzar un <strong>ratio mínimo de 4.5:1</strong>.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;">Beneficiarios: usuarios con <em>baja visión o daltonismo</em>.</p>
+      <span class="chip cyan">Nivel AA</span>
+    </div>
+    <div class="card cyan">
+      <h3>🖼️ Textos Alternativos · 1.1.1 A</h3>
+      <p>Las imágenes del portafolio y banners tienen atributo <code style="background:rgba(0,229,255,.1);padding:.1rem .3rem;border-radius:4px;font-size:.85rem;">alt</code> descriptivo, permitiendo que los lectores de pantalla transmitan el contenido verbal.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;">Beneficiarios: usuarios con <em>discapacidad visual</em>.</p>
+      <span class="chip cyan">Nivel A</span>
+    </div>
+    <div class="card cyan">
+      <h3>⌨️ Navegación por Teclado · 2.1.1 A</h3>
+      <p>El menú y la galería son operables con <kbd style="background:rgba(0,229,255,.15);padding:.1rem .4rem;border-radius:4px;font-size:.8rem;">Tab</kbd>, <kbd style="background:rgba(0,229,255,.15);padding:.1rem .4rem;border-radius:4px;font-size:.8rem;">Enter</kbd> y flechas, sin necesidad de ratón.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;">Beneficiarios: usuarios con <em>limitación motora</em>.</p>
+      <span class="chip cyan">Nivel A</span>
+    </div>
+    <div class="card cyan">
+      <h3>🏷️ Etiquetas de Formulario · 1.3.1 A</h3>
+      <p>Los campos Nombre, Email, Teléfono y Mensaje están etiquetados correctamente para que los lectores de pantalla los identifiquen antes de que el usuario los complete.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;">Beneficiarios: usuarios con <em>discapacidad visual/cognitiva</em>.</p>
+      <span class="chip cyan">Nivel A</span>
+    </div>
+    <div class="card cyan">
+      <h3>📱 Área de Toque 44×44 px · Apple HIG</h3>
+      <p>El menú móvil fue rediseñado para garantizar áreas de toque mínimas de <strong>44 × 44 px</strong> según Apple HIG y Google Material Design.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;">Beneficiarios: usuarios con <em>limitación motora fina</em>.</p>
+      <span class="chip cyan">Estándar HIG</span>
+    </div>
+    <div class="card cyan">
+      <h3>🎬 Subtítulos en Videos · 1.2.2 A</h3>
+      <p>Todos los videos del proyecto ICD cuentan con archivos <strong>.srt</strong> generados en post-producción. Esenciales para usuarios con discapacidad auditiva.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;">Beneficiarios: usuarios con <em>discapacidad auditiva</em>.</p>
+      <span class="chip cyan">Nivel A</span>
+    </div>
+    <div class="card cyan">
+      <h3>✨ Sin Parpadeos Peligrosos · 2.3.1 A</h3>
+      <p>Ninguna animación contiene destellos en la frecuencia de <strong>3 a 50 Hz</strong>. Las animaciones se ajustaron a 0.8 segundos de duración.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;">Beneficiarios: usuarios con <em>fotosensibilidad o epilepsia</em>.</p>
+      <span class="chip cyan">Nivel A</span>
+    </div>
+    <div class="card cyan" style="border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.05);">
+      <h3>📋 Resumen de cumplimiento</h3>
+      <p style="margin-bottom:.8rem;">El prototipo ICD implementa <strong style="color:var(--cyan)">7 criterios WCAG 2.1</strong> en niveles A y AA:</p>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:.4rem;font-size:.85rem;"><span>Criterios Nivel A</span><strong style="color:var(--verde)">6 / 6</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%;background:var(--verde);"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:.7rem;margin-bottom:.4rem;font-size:.85rem;"><span>Criterios Nivel AA</span><strong style="color:var(--cyan)">1 / 1</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%;background:var(--cyan);"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ USABILIDAD ══════════ -->
+<div class="section" id="usabilidad">
+<div class="container">
+  <div class="s-hero">
+    <h2>Usabilidad <span class="accent-mag">· Nielsen & ISO 9241</span></h2>
+    <p style="color:var(--gris);max-width:560px;margin:.8rem auto 0;line-height:1.7;font-size:.95rem;">
+      La usabilidad es la <strong>eficacia, eficiencia y satisfacción</strong> con que usuarios específicos logran sus objetivos en un contexto de uso particular (ISO 9241-11:2018).
+    </p>
+  </div>
+
+  <p style="font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-bottom:1.2rem;">10 Heurísticas de Nielsen aplicadas al prototipo ICD</p>
+
+  <div class="heuristic">
+    <div class="h-num">01</div>
+    <div class="h-body">
+      <h4>Visibilidad del estado del sistema</h4>
+      <p>El sistema debe mantener al usuario informado sobre lo que está ocurriendo mediante retroalimentación apropiada.</p>
+      <p class="ex">→ En ICD: el formulario ofrece validación en tiempo real y confirmación visual al completar el envío. La tasa de abandono bajó del 34% al 18%.</p>
+    </div>
+  </div>
+
+  <div class="heuristic">
+    <div class="h-num">04</div>
+    <div class="h-body">
+      <h4>Consistencia y estándares</h4>
+      <p>Los usuarios no deben preguntarse si diferentes palabras, situaciones o acciones significan lo mismo.</p>
+      <p class="ex">→ En ICD: el menú permanece fijo con las mismas 3 opciones en todas las páginas: Inicio, Proyectos y Quiénes Somos.</p>
+    </div>
+  </div>
+
+  <div class="heuristic">
+    <div class="h-num">06</div>
+    <div class="h-body">
+      <h4>Reconocimiento antes que recuerdo</h4>
+      <p>Minimiza la carga de memoria del usuario haciendo visibles objetos, acciones y opciones.</p>
+      <p class="ex">→ En ICD: el hero banner comunica el propósito del sitio en segundos. El 78% de usuarios alcanzó el 50% del scroll en la página de inicio.</p>
+    </div>
+  </div>
+
+  <div class="heuristic">
+    <div class="h-num">08</div>
+    <div class="h-body">
+      <h4>Diseño estético y minimalista</h4>
+      <p>Los diálogos no deben contener información irrelevante o raramente necesaria.</p>
+      <p class="ex">→ En ICD: la galería en cuadrícula de 3 columnas evita la sobrecarga de información y permite explorar el portafolio eficientemente.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:2.5rem;">
+    <p style="font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-bottom:1.2rem;">Componentes de Usabilidad implementados</p>
+    <div class="grid-2">
+      <div class="card mag">
+        <h3>📌 Menú Fijo y Consistente</h3>
+        <p>El header permanece visible y con las mismas opciones en todas las páginas. Reduce la carga cognitiva y aumenta la eficiencia.</p>
+        <span class="chip mag">Heurística Nielsen #4</span>
+      </div>
+      <div class="card mag">
+        <h3>🖼️ Hero Banner con CTA claro</h3>
+        <p>El banner comunica inmediatamente el propósito del sitio, reduciendo la tasa de rebote. El 78% de usuarios exploró más del 50% del contenido.</p>
+        <span class="chip mag">Heurística Nielsen #6</span>
+      </div>
+      <div class="card mag">
+        <h3>📝 Retroalimentación del Formulario</h3>
+        <p>Validación en tiempo real con indicación exacta de errores. Redujo el abandono del formulario del <strong>34% al 18%</strong>.</p>
+        <span class="chip mag">Heurística Nielsen #1</span>
+      </div>
+      <div class="card mag">
+        <h3>📱 Diseño Responsivo Multiplataforma</h3>
+        <p>Adaptación automática a 1920px (escritorio), 1024px (tablet) y 750px (móvil). El 45% de las sesiones son desde dispositivos móviles.</p>
+        <span class="chip mag">ISO 9241-11:2018</span>
+      </div>
+      <div class="card mag">
+        <h3>🗂️ Galería en Cuadrícula Dinámica</h3>
+        <p>3 columnas con imágenes representativas y títulos. Diseño minimalista que facilita la exploración del portafolio de lo general a lo específico.</p>
+        <span class="chip mag">Heurística Nielsen #8</span>
+      </div>
+      <div class="card mag">
+        <h3>⚡ Rendimiento Web Optimizado</h3>
+        <p>Lazy loading + WebP (35% de reducción de peso) + Vimeo streaming. LCP menor a 2.5 s según Core Web Vitals de Google.</p>
+        <span class="chip mag">Core Web Vitals 2024</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ INTERACTIVIDAD ══════════ -->
+<div class="section" id="interactividad">
+<div class="container">
+  <div class="s-hero">
+    <h2>Interactividad <span class="accent-verde">· UX Activa</span></h2>
+    <p style="color:var(--gris);max-width:560px;margin:.8rem auto 0;line-height:1.7;font-size:.95rem;">
+      Los componentes interactivos transforman al usuario de <strong>receptor pasivo</strong> en <strong>participante activo</strong> del proceso comunicativo, generando engagement y facilitando el acceso al contenido.
+    </p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card verde">
+      <h3>🧭 Menú con Hover y Estados</h3>
+      <p>Animaciones hover que cambian visualmente el estado del elemento. Los estados hover, focus y active están diferenciados. En móvil, el menú hamburguesa se despliega con animación suave.</p>
+      <div style="margin-top:.8rem;font-size:.8rem;color:var(--gris);">Tipo: <strong>Hover / Click / Touch</strong></div>
+      <span class="chip verde">Orientación y navegación eficiente</span>
+    </div>
+    <div class="card verde">
+      <h3>🎠 Carrusel con Controles y Pausa</h3>
+      <p>Permite navegación manual con controles de avance, retroceso y paginación. Tiene autoplay con funcionalidad de pausa accesible por teclado. Es la zona con mayor concentración de clics en los heatmaps.</p>
+      <div style="margin-top:.8rem;font-size:.8rem;color:var(--gris);">Tipo: <strong>Click / Teclado / Touch</strong></div>
+      <span class="chip verde">Exploración de contenidos destacados</span>
+    </div>
+    <div class="card verde">
+      <h3>🖼️ Galería con Hover Effect</h3>
+      <p>Al pasar el cursor sobre una imagen, se activa un hover effect que resalta el elemento y superpone el título del proyecto. El clic redirige a la página de detalle.</p>
+      <div style="margin-top:.8rem;font-size:.8rem;color:var(--gris);">Tipo: <strong>Hover / Click / Scroll</strong></div>
+      <span class="chip verde">Descubrimiento del portafolio</span>
+    </div>
+    <div class="card verde">
+      <h3>⬅️ Botones de Navegación Secuencial</h3>
+      <p>Botones "Proyecto Anterior / Siguiente" en las páginas de detalle, reduciendo clics necesarios para revisar todo el portafolio y simulando el flujo de un portafolio físico.</p>
+      <div style="margin-top:.8rem;font-size:.8rem;color:var(--gris);">Tipo: <strong>Click / Touch</strong></div>
+      <span class="chip verde">Flujo secuencial entre proyectos</span>
+    </div>
+    <div class="card verde">
+      <h3>🎬 Videos Embedded Accesibles</h3>
+      <p>Reproductores Vimeo con controles completos: play/pause, volumen, pantalla completa y subtítulos. El usuario controla su ritmo de aprendizaje.</p>
+      <div style="margin-top:.8rem;font-size:.8rem;color:var(--gris);">Tipo: <strong>Click / Controles multimedia</strong></div>
+      <span class="chip verde">Consumo de contenido audiovisual</span>
+    </div>
+    <div class="card verde">
+      <h3>🎯 Botones CTA con Estados Visuales</h3>
+      <p>Contraste mínimo de 4.5:1 y estados hover, focus y active diferenciados que guían al usuario hacia las acciones prioritarias del sitio. Estratégicamente ubicados para maximizar la interacción.</p>
+      <div style="margin-top:.8rem;font-size:.8rem;color:var(--gris);">Tipo: <strong>Hover / Focus / Click</strong></div>
+      <span class="chip verde">Guía hacia acciones clave</span>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;padding:1.5rem;border-radius:14px;background:rgba(0,255,148,.05);border:1px solid rgba(0,255,148,.2);">
+    <h3 style="font-family:'Space Mono',monospace;font-size:.8rem;letter-spacing:.1em;color:var(--verde);margin-bottom:.8rem;">📈 IMPACTO DE LA INTERACTIVIDAD EN DATOS</h3>
+    <div class="stats-row">
+      <div class="stat-pill"><div class="num" style="color:var(--verde)">89%</div><div class="lbl">Volvería a visitar el sitio</div></div>
+      <div class="stat-pill"><div class="num" style="color:var(--verde)">91%</div><div class="lbl">Lo recomendaría a otros</div></div>
+      <div class="stat-pill"><div class="num" style="color:var(--verde)">78%</div><div class="lbl">Scroll &gt;50% en inicio</div></div>
+      <div class="stat-pill"><div class="num" style="color:var(--verde)">3</div><div class="lbl">Elementos con rage clicks (resueltos)</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ CAPTURA DE DATOS ══════════ -->
+<div class="section" id="captura">
+<div class="container">
+  <div class="s-hero">
+    <h2>Captura y Almacenamiento <span class="accent-dor">de Datos</span></h2>
+    <p style="color:var(--gris);max-width:560px;margin:.8rem auto 0;line-height:1.7;font-size:.95rem;">
+      Los componentes de captura recopilan información del usuario para mejorar continuamente el producto. Existen dos tipos: <strong>captura activa</strong> (el usuario provee datos) y <strong>captura pasiva</strong> (se registra el comportamiento automáticamente).
+    </p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:2.5rem;">
+    <div class="card dor">
+      <h3>📋 Formulario de Contacto · Wix Forms</h3>
+      <div style="margin:.8rem 0;font-size:.82rem;font-family:'Space Mono',monospace;letter-spacing:.05em;color:var(--dorado);">CAPTURA ACTIVA</div>
+      <p>El usuario ingresa sus datos voluntariamente. Los campos son Nombre (obligatorio), Email (obligatorio, RFC 5322), Teléfono (opcional) y Mensaje.</p>
+      <div style="margin-top:.8rem;padding:.8rem;background:rgba(255,214,0,.07);border-radius:8px;font-size:.83rem;color:var(--gris);">
+        Almacenamiento: <strong style="color:var(--blanco)">Wix Forms Backend</strong><br>
+        Notificación al correo del administrador del sitio.<br>
+        Tasa de abandono reducida del 34% → 18%.
+      </div>
+      <span class="chip dor" style="margin-top:.8rem;">Accesibilidad + Usabilidad + Interactividad</span>
+    </div>
+
+    <div class="card dor">
+      <h3>🔥 Microsoft Clarity · Mapas de Calor</h3>
+      <div style="margin:.8rem 0;font-size:.82rem;font-family:'Space Mono',monospace;letter-spacing:.05em;color:var(--dorado);">CAPTURA PASIVA</div>
+      <p>Registra de forma anónima el comportamiento de navegación: movimientos del cursor, clics, profundidad de scroll, grabaciones de sesión y heatmaps.</p>
+      <div style="margin-top:.8rem;padding:.8rem;background:rgba(255,214,0,.07);border-radius:8px;font-size:.83rem;color:var(--gris);">
+        Almacenamiento: <strong style="color:var(--blanco)">Plataforma Cloud de Clarity</strong><br>
+        Identificó 3 elementos con rage clicks, 78% de scroll depth y 45% de sesiones móviles.
+      </div>
+      <span class="chip dor" style="margin-top:.8rem;">Usabilidad · Mejora continua</span>
+    </div>
+
+    <div class="card dor">
+      <h3>📈 Google Analytics · Métricas Web</h3>
+      <div style="margin:.8rem 0;font-size:.82rem;font-family:'Space Mono',monospace;letter-spacing:.05em;color:var(--dorado);">CAPTURA PASIVA</div>
+      <p>Registra métricas cuantitativas: visitas, sesiones únicas, tiempo de permanencia, páginas vistas, tasa de rebote y flujo de navegación.</p>
+      <div style="margin-top:.8rem;padding:.8rem;background:rgba(255,214,0,.07);border-radius:8px;font-size:.83rem;color:var(--gris);">
+        Almacenamiento: <strong style="color:var(--blanco)">Plataforma Google Analytics</strong><br>
+        Satisfacción: 4.2/5 · 89% regresaría · 91% lo recomendaría.
+      </div>
+      <span class="chip dor" style="margin-top:.8rem;">Usabilidad · Rendimiento</span>
+    </div>
+
+    <div class="card dor" style="background:rgba(255,214,0,.05);border-color:rgba(255,214,0,.25);">
+      <h3>⚖️ Activa vs. Pasiva</h3>
+      <div style="margin-top:.5rem;">
+        <div style="display:flex;align-items:flex-start;gap:.8rem;margin-bottom:1rem;">
+          <div style="background:var(--dorado);color:var(--azul);font-weight:700;font-size:.75rem;padding:.2rem .6rem;border-radius:4px;white-space:nowrap;margin-top:.1rem;">ACTIVA</div>
+          <p style="font-size:.85rem;color:var(--gris);">El usuario decide conscientemente qué datos proporcionar. Ejemplo: llenar un formulario. Respeta la autonomía del usuario.</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:.8rem;">
+          <div style="background:rgba(255,214,0,.2);color:var(--dorado);font-weight:700;font-size:.75rem;padding:.2rem .6rem;border-radius:4px;white-space:nowrap;margin-top:.1rem;">PASIVA</div>
+          <p style="font-size:.85rem;color:var(--gris);">Se registra automáticamente sin acción explícita del usuario. Ejemplo: analytics, mapas de calor. Requiere consentimiento y política de privacidad.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ DEMOS ══════════ -->
+<div class="section" id="demos">
+<div class="container">
+  <div class="s-hero">
+    <h2>🔬 Laboratorio Interactivo</h2>
+    <p style="color:var(--gris);max-width:540px;margin:.8rem auto 0;line-height:1.7;font-size:.95rem;">
+      Experimenta en vivo los conceptos del informe. Observa cómo se comportan los elementos accesibles, usables e interactivos.
+    </p>
+  </div>
+
+  <!-- DEMO 1: Contraste -->
+  <div class="demo-box">
+    <h3>🎨 Demo 1 · Contraste de Color WCAG 1.4.3</h3>
+    <p style="font-size:.88rem;color:var(--gris);margin-bottom:1rem;">El criterio 1.4.3 exige un ratio de contraste mínimo de <strong style="color:var(--blanco)">4.5:1</strong> para texto normal. Observa la diferencia:</p>
+    <div class="contrast-row">
+      <div class="contrast-box" style="background:#0000CC;color:#FFFFFF;">
+        <div style="font-size:.7rem;opacity:.7;margin-bottom:.3rem;">CUMPLE ✓ · Ratio 8.59:1</div>
+        Texto blanco<br>sobre azul rey
+      </div>
+      <div class="contrast-box" style="background:#5555FF;color:#8888FF;">
+        <div style="font-size:.7rem;opacity:.7;margin-bottom:.3rem;">NO CUMPLE ✗ · Ratio 2.1:1</div>
+        Texto azul claro<br>sobre azul medio
+      </div>
+      <div class="contrast-box" style="background:#CC0066;color:#FFFFFF;">
+        <div style="font-size:.7rem;opacity:.7;margin-bottom:.3rem;">CUMPLE ✓ · Ratio 5.74:1</div>
+        Texto blanco<br>sobre magenta
+      </div>
+      <div class="contrast-box" style="background:#FFFF00;color:#FFFFFF;">
+        <div style="font-size:.7rem;opacity:.7;margin-bottom:.3rem;">NO CUMPLE ✗ · Ratio 1.07:1</div>
+        Texto blanco<br>sobre amarillo
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO 2: Hover States -->
+  <div class="demo-box">
+    <h3>⚡ Demo 2 · Estados Interactivos (Hover, Focus, Active)</h3>
+    <p style="font-size:.88rem;color:var(--gris);margin-bottom:1rem;">Pasa el cursor sobre cada botón para ver los estados diferenciados. Estos son los tipos que aplica el prototipo ICD:</p>
+    <div class="hover-demo-grid">
+      <div class="hover-demo-item" style="background:var(--cyan);color:var(--azul);font-weight:700;" onmouseenter="this.style.background='var(--verde)';this.style.transform='translateY(-4px)';" onmouseleave="this.style.background='var(--cyan)';this.style.transform='none';">
+        CTA Principal
+      </div>
+      <div class="hover-demo-item" style="background:transparent;border-color:var(--gris);color:var(--gris);" onmouseenter="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)';this.style.background='rgba(0,229,255,.08)';" onmouseleave="this.style.borderColor='var(--gris)';this.style.color='var(--gris)';this.style.background='transparent';">
+        Secundario
+      </div>
+      <div class="hover-demo-item" style="background:var(--magenta);color:#fff;font-weight:700;" onmouseenter="this.style.transform='scale(1.05)';this.style.boxShadow='0 0 20px rgba(255,0,128,.4)';" onmouseleave="this.style.transform='none';this.style.boxShadow='none';">
+        Acción crítica
+      </div>
+      <div class="hover-demo-item" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--blanco);" onmouseenter="this.style.background='rgba(255,214,0,.15)';this.style.borderColor='var(--dorado)';this.style.color='var(--dorado)';" onmouseleave="this.style.background='rgba(255,255,255,.05)';this.style.borderColor='rgba(255,255,255,.1)';this.style.color='var(--blanco)';">
+        Nav item
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO 3: Formulario accesible -->
+  <div class="demo-box">
+    <h3>📋 Demo 3 · Formulario Accesible con Retroalimentación</h3>
+    <p style="font-size:.88rem;color:var(--gris);margin-bottom:1.2rem;">Observa las etiquetas, el foco visible y la confirmación de envío (Heurística Nielsen #1 + WCAG 1.3.1):</p>
+    <div class="form-demo">
+      <label for="d-nombre">Nombre completo *</label>
+      <input id="d-nombre" type="text" placeholder="Tu nombre aquí" required>
+      <label for="d-email">Correo electrónico *</label>
+      <input id="d-email" type="email" placeholder="nombre@ejemplo.com" required>
+      <label for="d-tel">Teléfono (opcional)</label>
+      <input id="d-tel" type="tel" placeholder="+57 300 000 0000">
+      <label for="d-msg">Mensaje *</label>
+      <textarea id="d-msg" placeholder="Escribe tu consulta aquí..."></textarea>
+      <button class="send-btn" onclick="submitForm()">ENVIAR FORMULARIO</button>
+      <div class="form-msg" id="form-msg">✅ ¡Mensaje enviado correctamente! Nos pondremos en contacto contigo pronto. (Demo — los datos no se guardan)</div>
+    </div>
+  </div>
+
+  <!-- DEMO 4: Responsive breakpoints -->
+  <div class="demo-box">
+    <h3>📱 Demo 4 · Breakpoints Responsivos del prototipo ICD</h3>
+    <p style="font-size:.88rem;color:var(--gris);margin-bottom:1.2rem;">El diseño responsivo se adapta a tres tamaños principales según ISO 9241-11:</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+      <div style="text-align:center;">
+        <div style="width:80px;height:120px;border:2px solid var(--cyan);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto .5rem;background:rgba(0,229,255,.07);">
+          <span style="font-size:1.5rem;">📱</span>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--cyan);">MÓVIL</div>
+        <div style="font-size:.75rem;color:var(--gris);">750px</div>
+        <div style="font-size:.7rem;color:var(--verde);margin-top:.2rem;">45% sesiones</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:140px;height:100px;border:2px solid var(--magenta);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto .5rem;background:rgba(255,0,128,.07);">
+          <span style="font-size:1.8rem;">📟</span>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--magenta);">TABLET</div>
+        <div style="font-size:.75rem;color:var(--gris);">1024px</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:220px;height:80px;border:2px solid var(--dorado);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto .5rem;background:rgba(255,214,0,.07);">
+          <span style="font-size:2rem;">🖥️</span>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--dorado);">ESCRITORIO</div>
+        <div style="font-size:.75rem;color:var(--gris);">1920px</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO 5: Área de toque -->
+  <div class="demo-box">
+    <h3>👆 Demo 5 · Área de Toque Mínima 44×44 px (Apple HIG)</h3>
+    <p style="font-size:.88rem;color:var(--gris);margin-bottom:1.2rem;">Compara el tamaño de área de toque: pequeña (incumple) vs. mínima recomendada (cumple):</p>
+    <div style="display:flex;gap:2rem;align-items:center;flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="width:24px;height:24px;background:var(--magenta);border-radius:4px;margin:0 auto .8rem;cursor:pointer;"></div>
+        <div style="font-size:.8rem;color:var(--magenta);">24×24 px</div>
+        <div style="font-size:.75rem;color:var(--gris);">Muy pequeño ✗</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;background:var(--verde);border-radius:8px;margin:0 auto .8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;"></div>
+        <div style="font-size:.8rem;color:var(--verde);">44×44 px</div>
+        <div style="font-size:.75rem;color:var(--gris);">Mínimo Apple HIG ✓</div>
+      </div>
+      <div style="flex:1;min-width:200px;font-size:.85rem;color:var(--gris);line-height:1.6;padding:1rem;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid rgba(255,255,255,.06);">
+        Las áreas de toque pequeñas generan errores de tap en usuarios con limitaciones motoras finas. Apple HIG y Material Design exigen mínimo 44×44 px en interfaces táctiles.
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div class="section" id="quiz">
+<div class="container">
+  <div class="s-hero">
+    <h2>🧠 Quiz de Autoevaluación</h2>
+    <p style="color:var(--gris);max-width:540px;margin:.8rem auto 0;line-height:1.7;font-size:.95rem;">
+      10 preguntas basadas en los conceptos del Informe de Usabilidad y Accesibilidad. Haz clic en la respuesta que consideres correcta.
+    </p>
+  </div>
+
+  <div class="quiz-wrap">
+    <div id="quiz-questions"></div>
+    <div class="score-bar" id="score-bar">
+      <p style="font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.12em;color:var(--gris);margin-bottom:.5rem;">PUNTUACIÓN FINAL</p>
+      <div class="score-num" id="score-num">0/10</div>
+      <p id="score-msg" style="color:var(--gris);margin-top:.5rem;font-size:.9rem;"></p>
+      <button onclick="resetQuiz()" style="margin-top:1.2rem;background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:.6rem 1.8rem;border-radius:8px;font-family:'Space Mono',monospace;font-size:.75rem;cursor:pointer;letter-spacing:.08em;">REINTENTAR</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ GLOSARIO ══════════ -->
+<div class="section" id="glosario">
+<div class="container">
+  <div class="s-hero">
+    <h2>📖 Glosario de Términos</h2>
+    <p style="color:var(--gris);max-width:540px;margin:.8rem auto 0;line-height:1.7;font-size:.95rem;">
+      Conceptos clave del informe de usabilidad y accesibilidad del prototipo ICD.
+    </p>
+  </div>
+
+  <div class="glos-item"><h4>WCAG 2.1</h4><p>Web Content Accessibility Guidelines — Pautas de Accesibilidad para el Contenido Web del W3C. Marco normativo que define criterios para garantizar que los contenidos digitales sean perceptibles, operables, comprensibles y robustos para todas las personas.</p></div>
+  <div class="glos-item" style="border-left-color:var(--magenta);"><h4>Usabilidad (ISO 9241-11:2018)</h4><p>Grado en que un producto puede ser utilizado por usuarios específicos para lograr metas concretas con efectividad, eficiencia y satisfacción en un contexto de uso particular.</p></div>
+  <div class="glos-item"><h4>Heurísticas de Nielsen</h4><p>10 principios generales de diseño de interfaz propuestos por Jakob Nielsen (1994) para evaluar la usabilidad de un sistema interactivo. Incluyen visibilidad del estado, consistencia y estándares, reconocimiento antes que recuerdo, entre otros.</p></div>
+  <div class="glos-item" style="border-left-color:var(--verde);"><h4>Contraste de Color (Ratio 4.5:1)</h4><p>Relación matemática entre la luminosidad de dos colores. El criterio 1.4.3 WCAG 2.1 exige un ratio mínimo de 4.5:1 para texto normal (nivel AA) y 3:1 para texto grande, garantizando legibilidad para personas con baja visión o daltonismo.</p></div>
+  <div class="glos-item" style="border-left-color:var(--dorado);"><h4>Textos Alternativos (alt)</h4><p>Atributo HTML que provee una descripción textual de las imágenes. Permite que los lectores de pantalla (screen readers) transmitan verbalmente el contenido visual a usuarios con discapacidad visual.</p></div>
+  <div class="glos-item"><h4>Diseño Responsivo</h4><p>Técnica de desarrollo web que permite que la interfaz se adapte automáticamente a diferentes tamaños de pantalla y dispositivos, garantizando una experiencia equivalente en escritorio, tablet y móvil.</p></div>
+  <div class="glos-item" style="border-left-color:var(--magenta);"><h4>Core Web Vitals</h4><p>Conjunto de métricas de Google que miden la experiencia del usuario en términos de carga (Largest Contentful Paint - LCP), interactividad y estabilidad visual. El LCP debe ser inferior a 2.5 segundos para considerarse "bueno".</p></div>
+  <div class="glos-item" style="border-left-color:var(--verde);"><h4>Lazy Loading</h4><p>Técnica que difiere la carga de imágenes y videos hasta que el usuario los necesita (cuando entran en el viewport), mejorando el tiempo de carga inicial y el rendimiento de la página.</p></div>
+  <div class="glos-item" style="border-left-color:var(--dorado);"><h4>Heatmap (Mapa de Calor)</h4><p>Representación visual del comportamiento del usuario en una página web, donde los colores más cálidos indican zonas de mayor interacción (clics, movimientos del cursor, scroll). Herramienta clave de Microsoft Clarity para el análisis de usabilidad.</p></div>
+  <div class="glos-item"><h4>CTA (Call to Action)</h4><p>Elemento de interfaz (botón, enlace o banner) diseñado para incitar al usuario a realizar una acción específica. Debe tener alto contraste, posición estratégica y estados visuales diferenciados.</p></div>
+  <div class="glos-item" style="border-left-color:var(--magenta);"><h4>Rage Click</h4><p>Comportamiento del usuario que consiste en hacer múltiples clics rápidos sobre un elemento que no responde como se espera. Indicador de frustración detectado por herramientas como Microsoft Clarity. El prototipo ICD identificó y resolvió 3 elementos con esta condición.</p></div>
+  <div class="glos-item" style="border-left-color:var(--verde);"><h4>WebP</h4><p>Formato de imagen desarrollado por Google que ofrece compresión superior con pérdida y sin pérdida, reduciendo el tamaño de los archivos sin comprometer la calidad visual. El prototipo ICD logró una reducción del 35% en el peso de las imágenes al migrar a este formato.</p></div>
+  <div class="glos-item" style="border-left-color:var(--dorado);"><h4>Lector de Pantalla (Screen Reader)</h4><p>Tecnología de apoyo que convierte el contenido textual de la interfaz en voz sintética o en braille, permitiendo a personas con discapacidad visual acceder a los contenidos digitales. Requiere que el sitio tenga textos alternativos, etiquetas de formulario y estructura semántica correcta.</p></div>
+  <div class="glos-item"><h4>POUR</h4><p>Acrónimo de los cuatro principios fundamentales de WCAG 2.1: Perceptible, Operable, Comprensible y Robusto. Toda la normativa de accesibilidad web se organiza bajo estos cuatro pilares.</p></div>
+</div>
+</div>
+
+<footer>
+  SENA · CENTRO AGROEMPRESARIAL REGIONAL CESAR · TECNÓLOGO EN DESARROLLO MULTIMEDIA Y WEB<br>
+  GA4-220501101-AA1-EV05 · Instructor: Sergio Andrés Barandica Pérez · Abril 2026
+</footer>
+
+<script>
+// ── TABS ──
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── FORM DEMO ──
+function submitForm() {
+  const n = document.getElementById('d-nombre').value.trim();
+  const e = document.getElementById('d-email').value.trim();
+  const m = document.getElementById('d-msg').value.trim();
+  const msg = document.getElementById('form-msg');
+  if (!n || !e || !m) {
+    msg.textContent = '⚠️ Por favor completa todos los campos obligatorios (Nombre, Email y Mensaje).';
+    msg.style.background = 'rgba(255,0,128,.08)';
+    msg.style.color = 'var(--magenta)';
+    msg.style.borderColor = 'rgba(255,0,128,.3)';
+    msg.style.display = 'block';
+  } else {
+    msg.textContent = '✅ ¡Mensaje enviado correctamente! Nos pondremos en contacto contigo pronto. (Demo — los datos no se guardan)';
+    msg.style.background = 'rgba(0,255,148,.1)';
+    msg.style.color = 'var(--verde)';
+    msg.style.borderColor = 'rgba(0,255,148,.3)';
+    msg.style.display = 'block';
+  }
+}
+
+// ── QUIZ ──
+const questions = [
+  {
+    q: "¿Cuál es el ratio mínimo de contraste de color que exige el criterio 1.4.3 de WCAG 2.1 nivel AA para texto normal?",
+    opts: ["3:1", "4.5:1", "7:1", "2.1:1"],
+    correct: 1,
+    feedback: "Correcto. El criterio 1.4.3 nivel AA exige un ratio mínimo de 4.5:1 para texto normal. El nivel AAA exige 7:1."
+  },
+  {
+    q: "¿Qué significan las siglas WCAG?",
+    opts: ["Web Content Accessibility Guidelines", "Web Code Accessibility Generator", "World Content Accessibility Group", "Web Component Accessibility Guidelines"],
+    correct: 0,
+    feedback: "Correcto. WCAG = Web Content Accessibility Guidelines, pautas del W3C para la accesibilidad del contenido web."
+  },
+  {
+    q: "¿Cuál heurística de Nielsen garantiza que el usuario siempre sepa dónde se encuentra dentro del sitio?",
+    opts: ["#8 Diseño estético y minimalista", "#6 Reconocimiento antes que recuerdo", "#4 Consistencia y estándares", "#1 Visibilidad del estado del sistema"],
+    correct: 3,
+    feedback: "Correcto. La Heurística #1 de Nielsen — Visibilidad del estado del sistema — garantiza que el usuario esté informado sobre lo que ocurre en todo momento."
+  },
+  {
+    q: "¿Cuál es el tamaño mínimo de área de toque recomendado por Apple HIG para interfaces táctiles?",
+    opts: ["32×32 px", "40×40 px", "44×44 px", "48×48 px"],
+    correct: 2,
+    feedback: "Correcto. Apple Human Interface Guidelines y Google Material Design recomiendan un mínimo de 44×44 px para elementos táctiles."
+  },
+  {
+    q: "¿Qué herramienta utiliza el prototipo ICD para registrar heatmaps y grabaciones de sesión?",
+    opts: ["Google Analytics", "Adobe Analytics", "Microsoft Clarity", "Hotjar"],
+    correct: 2,
+    feedback: "Correcto. Microsoft Clarity registra movimientos del cursor, clics, profundidad de scroll y heatmaps de forma anónima."
+  },
+  {
+    q: "¿Qué formato de imagen se implementó en el prototipo ICD para reducir el peso de las imágenes en un 35%?",
+    opts: ["JPEG 2000", "WebP", "AVIF", "PNG optimizado"],
+    correct: 1,
+    feedback: "Correcto. Se migraron las imágenes a formato WebP, logrando una reducción del 35% en el peso de los archivos."
+  },
+  {
+    q: "Según la norma ISO 9241-11:2018, la usabilidad se define como eficacia, eficiencia y...",
+    opts: ["Accesibilidad", "Satisfacción", "Interactividad", "Robustez"],
+    correct: 1,
+    feedback: "Correcto. La norma ISO 9241-11:2018 define usabilidad como: eficacia, eficiencia y satisfacción con que usuarios específicos logran sus objetivos."
+  },
+  {
+    q: "¿Cuál de los siguientes es un componente de CAPTURA PASIVA en el prototipo ICD?",
+    opts: ["Formulario de Contacto Wix Forms", "Microsoft Clarity + Google Analytics", "Carrusel de contenidos", "Galería de portafolio"],
+    correct: 1,
+    feedback: "Correcto. Microsoft Clarity y Google Analytics capturan información automáticamente sin que el usuario ingrese datos activamente."
+  },
+  {
+    q: "El criterio WCAG 2.1 criterio 2.3.1 establece que las animaciones no deben contener destellos en la frecuencia de...",
+    opts: ["1 a 10 Hz", "3 a 50 Hz", "5 a 30 Hz", "2 a 60 Hz"],
+    correct: 1,
+    feedback: "Correcto. El criterio 2.3.1 prohíbe destellos en la frecuencia de 3 a 50 Hz para proteger a usuarios con fotosensibilidad o epilepsia."
+  },
+  {
+    q: "¿Cuál fue el resultado de implementar retroalimentación en tiempo real en el formulario del prototipo ICD?",
+    opts: ["La tasa de abandono aumentó del 18% al 34%", "La tasa de abandono se redujo del 34% al 18%", "El 91% de usuarios completó el formulario", "El formulario no tuvo cambios medibles"],
+    correct: 1,
+    feedback: "Correcto. La retroalimentación inmediata (Heurística Nielsen #1) redujo la tasa de abandono del formulario del 34% al 18%."
+  }
+];
+
+let answers = new Array(questions.length).fill(null);
+let score = 0;
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-questions');
+  container.innerHTML = '';
+  score = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('score-bar').classList.remove('show');
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q-${qi}`;
+
+    const title = document.createElement('h3');
+    title.textContent = `${qi + 1}. ${q.q}`;
+    card.appendChild(title);
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+
+    q.opts.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt;
+      btn.onclick = () => selectAnswer(qi, oi, btn, card, q);
+      opts.appendChild(btn);
+    });
+
+    card.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+    fb.id = `fb-${qi}`;
+    card.appendChild(fb);
+
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(qi, oi, btn, card, q) {
+  if (answers[qi] !== null) return;
+  answers[qi] = oi;
+
+  const allBtns = card.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+  const fb = document.getElementById(`fb-${qi}`);
+
+  if (oi === q.correct) {
+    btn.classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.textContent = '✓ ' + q.feedback;
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('correct');
+    fb.className = 'feedback show ko';
+    fb.textContent = '✗ Incorrecto. ' + q.feedback;
+  }
+
+  // check if all answered
+  if (answers.every(a => a !== null)) {
+    setTimeout(showScore, 600);
+  }
+}
+
+function showScore() {
+  const bar = document.getElementById('score-bar');
+  const num = document.getElementById('score-num');
+  const msg = document.getElementById('score-msg');
+  num.textContent = `${score} / ${questions.length}`;
+  const pct = (score / questions.length) * 100;
+  if (pct === 100) { msg.textContent = '🏆 ¡Perfecto! Dominas los conceptos del informe.'; num.style.color = 'var(--verde)'; }
+  else if (pct >= 70) { msg.textContent = '👍 ¡Buen trabajo! Repasa los conceptos donde fallaste.'; num.style.color = 'var(--cyan)'; }
+  else { msg.textContent = '📖 Necesitas repasar el material. ¡Inténtalo de nuevo!'; num.style.color = 'var(--magenta)'; }
+  bar.classList.add('show');
+  bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetQuiz() { buildQuiz(); }
+
+buildQuiz();
+</script>
+
+</body>
+</html>
